@@ -216,3 +216,30 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Extras for this project ---
+
+# Data files (parquet, large csv) - don't commit raw data
+*.parquet
+*.csv
+data/
+raw/
+
+# Intermediate outputs / notebook checkpoints
+.ipynb_checkpoints/
+*_checkpoint*.ipynb
+
+# Config files with sensitive local paths
+config_local.py
+*.local.json
+
+# Environments
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
