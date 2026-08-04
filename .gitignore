@@ -222,6 +222,8 @@ __marimo__/
 # Data files (parquet, large csv) - don't commit raw data
 *.parquet
 *.csv
+*.xlsx
+*.xls
 data/
 raw/
 
