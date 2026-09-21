@@ -689,6 +689,8 @@ append_validation_record(
 )
 
 total_target_plans = len(target_plans)
+scope_start_date = parse_iso_date(baseline_start_date)
+scope_end_date = parse_iso_date(baseline_end_date)
 
 for table_index, target_plan in enumerate(target_plans, start=1):
     table_name = target_plan["table_name"]
@@ -770,8 +772,10 @@ for table_index, target_plan in enumerate(target_plans, start=1):
     )
 
     for month_period in target_plan["months_in_scope"]:
-        period_start = parse_iso_date(month_period["period_start"])
-        period_end = parse_iso_date(month_period["period_end"])
+        period_start = max(parse_iso_date(month_period["period_start"]), scope_start_date)
+        period_end = min(parse_iso_date(month_period["period_end"]), scope_end_date)
+        if period_start > period_end:
+            continue
         month_where_clause = (
             f"CAST({quote_identifier(selected_date_column)} AS DATE) >= DATE('{period_start.isoformat()}') "
             f"AND CAST({quote_identifier(selected_date_column)} AS DATE) <= DATE('{period_end.isoformat()}')"
@@ -790,8 +794,8 @@ for table_index, target_plan in enumerate(target_plans, start=1):
             date_column=selected_date_column,
             period_granularity="month",
             period_key=month_period["period_key"],
-            period_start=month_period["period_start"],
-            period_end=month_period["period_end"],
+            period_start=period_start.isoformat(),
+            period_end=period_end.isoformat(),
             validation_scope="general",
             validation_name="row_count_by_month",
             metric_name="row_count",
@@ -799,8 +803,10 @@ for table_index, target_plan in enumerate(target_plans, start=1):
         )
 
     for quarter_period in target_plan["quarters_in_scope"]:
-        period_start = parse_iso_date(quarter_period["period_start"])
-        period_end = parse_iso_date(quarter_period["period_end"])
+        period_start = max(parse_iso_date(quarter_period["period_start"]), scope_start_date)
+        period_end = min(parse_iso_date(quarter_period["period_end"]), scope_end_date)
+        if period_start > period_end:
+            continue
         quarter_where_clause = (
             f"CAST({quote_identifier(selected_date_column)} AS DATE) >= DATE('{period_start.isoformat()}') "
             f"AND CAST({quote_identifier(selected_date_column)} AS DATE) <= DATE('{period_end.isoformat()}')"
@@ -819,8 +825,8 @@ for table_index, target_plan in enumerate(target_plans, start=1):
             date_column=selected_date_column,
             period_granularity="quarter",
             period_key=quarter_period["period_key"],
-            period_start=quarter_period["period_start"],
-            period_end=quarter_period["period_end"],
+            period_start=period_start.isoformat(),
+            period_end=period_end.isoformat(),
             validation_scope="general",
             validation_name="row_count_by_quarter",
             metric_name="row_count",
@@ -925,8 +931,10 @@ for table_index, target_plan in enumerate(target_plans, start=1):
                 )
 
         for sampled_month_rank, month_row in enumerate(sampled_months, start=1):
-            period_start = parse_iso_date(month_row["period_start"])
-            period_end = month_end(period_start)
+            period_start = max(parse_iso_date(month_row["period_start"]), scope_start_date)
+            period_end = min(month_end(period_start), scope_end_date)
+            if period_start > period_end:
+                continue
             month_where_clause = (
                 f"CAST({quote_identifier(selected_date_column)} AS DATE) >= DATE('{period_start.isoformat()}') "
                 f"AND CAST({quote_identifier(selected_date_column)} AS DATE) <= DATE('{period_end.isoformat()}')"
